@@ -1,9 +1,37 @@
 import os
+import re
 import shutil
 import time
 
 
-def copy_base_to_output(base_folder, output_folder, copy_everything=False):
+def safe_makedirs(path, retries=5, delay=1.0):
+    """Creates directory with retry logic to handle Windows virtual drive handle limits."""
+    for i in range(retries):
+        try:
+            os.makedirs(path, exist_ok=True)
+            return
+        except OSError as e:
+            if i == retries - 1:
+                raise
+            print(f"\n[Warning] OSError creating directory '{path}' ({e}). Retrying in {delay}s...")
+            time.sleep(delay)
+
+
+def safe_copy2(src, dst, retries=5, delay=1.0):
+    """Copies file with parent folder creation and retry logic."""
+    for i in range(retries):
+        try:
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(src, dst)
+            return
+        except OSError as e:
+            if i == retries - 1:
+                raise
+            print(f"\n[Warning] OSError copying '{src}' -> '{dst}' ({e}). Retrying in {delay}s...")
+            time.sleep(delay)
+
+
+def copy_base_to_output(base_folder, output_folder, copy_everything=False, min_date=None):
     """
     Copies all folders and files from base_folder to output_folder.
 
@@ -20,16 +48,26 @@ def copy_base_to_output(base_folder, output_folder, copy_everything=False):
             - Skip files that already exist in output_folder.
         True:
             - Replace existing files in output_folder.
+
+    min_date : str, optional
+        Minimum date threshold (YYYY-MM-DD or DD/MM/YYYY). Subfolders/files with dates
+        before min_date will be skipped.
     """
 
     start_time = time.time()
+
+    if min_date:
+        if "/" in min_date:
+            parts = min_date.split("/")
+            if len(parts) == 3:
+                min_date = f"{parts[2]}-{parts[1].zfill(2)}-{parts[0].zfill(2)}"
 
     # Ensure source exists
     if not os.path.exists(base_folder):
         raise FileNotFoundError(f"Base folder does not exist: {base_folder}")
 
     # Create output folder if not present
-    os.makedirs(output_folder, exist_ok=True)
+    safe_makedirs(output_folder)
 
     skipped = 0
     copied = 0
@@ -38,15 +76,22 @@ def copy_base_to_output(base_folder, output_folder, copy_everything=False):
     # Walk through every folder/file in base_folder
     for root, dirs, files in os.walk(base_folder):
 
+        if min_date:
+            dirs[:] = [
+                d for d in dirs
+                if not (re.match(r"^\d{4}-\d{2}-\d{2}", d) and d[:10] < min_date)
+            ]
+
         # Preserve folder structure
         relative_path = os.path.relpath(root, base_folder)
         destination_root = os.path.join(output_folder, relative_path)
 
-        # Create subfolders in output
-        os.makedirs(destination_root, exist_ok=True)
-
         # Process files
         for file_name in files:
+
+            if min_date and re.match(r"^\d{4}-\d{2}-\d{2}", file_name) and file_name[:10] < min_date:
+                skipped += 1
+                continue
 
             source_file = os.path.join(root, file_name)
             destination_file = os.path.join(destination_root, file_name)
@@ -56,20 +101,16 @@ def copy_base_to_output(base_folder, output_folder, copy_everything=False):
 
                 # Replace only if copy_everything=True
                 if copy_everything:
-                    shutil.copy2(source_file, destination_file)
-                    # print(f"Replaced: {destination_file}")
+                    safe_copy2(source_file, destination_file)
                     print(f"Replaced: {destination_file}")
                     replaced += 1
 
                 else:
-                    # print(f"Skipped: {destination_file}")
-                    print(f"Skipped: {destination_file}")
                     skipped += 1
-                    pass
 
             else:
                 # Copy new file
-                shutil.copy2(source_file, destination_file)
+                safe_copy2(source_file, destination_file)
                 print(f"Copied: {destination_file}")
                 copied += 1
 
@@ -101,7 +142,7 @@ def index_options():
     output_folder = "G:\\My Drive\\public\\paid\\data\\options\\index"
 
     print("\nCopying index options data to drive...")
-    copy_base_to_output(base_folder, output_folder, copy_everything=False)
+    copy_base_to_output(base_folder, output_folder, copy_everything=False, min_date="2024-10-01")
 
 def stock_options():
 
@@ -118,7 +159,7 @@ def equity():
     # copying equity data to drive
 
     base_folder = r"D:\github\algorithmic-trading\data\storage\equity\minute"
-    output_folder = "G:\\My Drive\\public\\paid\\data\\equity\minute"
+    output_folder = r"G:\My Drive\public\paid\data\equity\minute"
 
     print("\nCopying equity data to drive...")
     copy_base_to_output(base_folder, output_folder, copy_everything=True)
@@ -147,9 +188,9 @@ def implied_volatility():
 
 def main():
 
-    # index_options()
-    # stock_options()
-    equity()
+    index_options()
+    stock_options()
+    # equity()
     # fundamentals()
     # implied_volatility()
 

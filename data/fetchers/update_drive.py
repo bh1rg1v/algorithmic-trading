@@ -111,7 +111,7 @@ def copy_base_to_output(base_folder, output_folder, copy_everything=False, min_d
             else:
                 # Copy new file
                 safe_copy2(source_file, destination_file)
-                print(f"Copied: {destination_file}")
+                # print(f"Copied: {destination_file}")
                 copied += 1
 
             if copied % 500 == 0 and copied > 0:
@@ -184,13 +184,42 @@ def implied_volatility():
     print("\nCopying implied volatility data to drive...")
     copy_base_to_output(base_folder, output_folder, copy_everything=True)
 
+def index_futures(copy_everything=False):
+
+    # copying index futures data to drive
+
+    base_folder = r"D:\github\algorithmic-trading\data\storage\futures\index"
+    output_folder = r"G:\My Drive\public\paid\data\futures\index"
+
+    print("\nCopying index futures data to drive...")
+    copy_base_to_output(base_folder, output_folder, copy_everything=copy_everything)
+
+def stock_futures(copy_everything=False):
+
+    # copying stock futures data to drive
+
+    base_folder = r"D:\github\algorithmic-trading\data\storage\futures\stocks"
+    output_folder = r"G:\My Drive\public\paid\data\futures\stocks"
+
+    print("\nCopying stock futures data to drive...")
+    copy_base_to_output(base_folder, output_folder, copy_everything=copy_everything)
+
+def futures(copy_everything=False):
+
+    # copying all futures data to drive
+
+    index_futures(copy_everything=copy_everything)
+    stock_futures(copy_everything=copy_everything)
+
 
 
 def main():
 
-    index_options()
-    stock_options()
-    # equity()
+    # index_options()
+    # stock_options()
+    # index_futures()
+    # stock_futures()
+    equity()
     # fundamentals()
     # implied_volatility()
 

@@ -118,5 +118,5 @@ if __name__ == "__main__":
     local_output = "data/storage/raw/implied-volatility"
     drive_output = r"G:\My Drive\public\paid\data\implied volatility"
 
-    output_folder = drive_output
+    output_folder = local_output
     fetch_and_save_iv_data(input_csv, output_folder)

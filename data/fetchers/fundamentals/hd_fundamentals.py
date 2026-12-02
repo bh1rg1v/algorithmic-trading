@@ -42,9 +42,7 @@ def fetch_fundamentals_data(
     # ======================================================================
 
     output_dir = os.path.join(
-        "data",
-        "storage",
-        "fundamentals",
+        r"D:\github\algorithmic-trading\data\storage\fundamentals",
         f"{name}"
     )
 
@@ -323,11 +321,7 @@ def fetch_fundamentals_data(
 def fetch_data(skip_existing=True):
     """Fetch fundamentals data."""
 
-    tokens_path = os.path.join(
-        "data",
-        "storage",
-        "tokens.csv"
-    )
+    tokens_path = r"D:\github\algorithmic-trading\data\storage\tokens.csv"
 
     stats = {
         "fetched": 0,

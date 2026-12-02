@@ -108,11 +108,11 @@ url = 'https://api.upstox.com/v2/expired-instruments/expiries'
 instruments = {
     
     'NIFTY50': {'instrument_key': 'NSE_INDEX|Nifty 50'},
-    # 'SENSEX30': {'instrument_key': 'BSE_INDEX|SENSEX'},
-    # 'BANKNIFTY': {'instrument_key': 'NSE_INDEX|Nifty Bank'},
-    # 'FINNIFTY ': {'instrument_key': 'NSE_INDEX|Nifty Fin Service'},
-    # 'MIDCAPSELECT': {'instrument_key': 'NSE_INDEX|NIFTY MID SELECT'},
-    # "NIFTYNEXT50": {'instrument_key': 'NSE_INDEX|Nifty Next 50'},
+    'SENSEX30': {'instrument_key': 'BSE_INDEX|SENSEX'},
+    'BANKNIFTY': {'instrument_key': 'NSE_INDEX|Nifty Bank'},
+    'FINNIFTY ': {'instrument_key': 'NSE_INDEX|Nifty Fin Service'},
+    'MIDCAPSELECT': {'instrument_key': 'NSE_INDEX|NIFTY MID SELECT'},
+    "NIFTYNEXT50": {'instrument_key': 'NSE_INDEX|Nifty Next 50'},
 
 }
 
@@ -124,7 +124,7 @@ for name, info in instruments.items():
         'instrument_key': info['instrument_key']
     }
 
-    rate_limit()
+    # rate_limit()
     response = requests.get(url, params=params, headers=get_headers())
 
     if response.status_code == 200:

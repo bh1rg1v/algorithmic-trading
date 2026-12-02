@@ -211,7 +211,7 @@ def fetch_equity_data():
     equity_df = equity_df.dropna(subset=["KITE_ID"])
 
     # to get data for INDIAVIX, added the symbol with kite id in the csv
-    equity_df = equity_df.tail(1)
+    # equity_df = equity_df.tail(1)
 
     # Create output directory
     # save_path = os.path.join("data/storage/raw/equity/zerodha/", f"{START_DATE.year}-{END_DATE.year}", TIMEFRAME)
